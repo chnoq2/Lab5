@@ -1,0 +1,57 @@
+name: Lab 5 release
+
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-2022
+            generator: ZIP
+            extension: zip
+            cmake-options: -DCMAKE_DISABLE_FIND_PACKAGE_SFML=ON
+          - os: ubuntu-24.04
+            generator: DEB
+            extension: deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install SFML on Ubuntu
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsfml-dev dpkg-dev
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPATCH_VERSION=${{ github.run_number }} ${{ matrix.cmake-options }}
+      - run: cmake --build build --config Release
+      - run: cpack --config build/CPackConfig.cmake -C Release -G ${{ matrix.generator }} -B packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab5-${{ matrix.extension }}
+          path: packages/*.${{ matrix.extension }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: v0.0.${{ github.run_number }}
+        run: |
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" packages/*.zip packages/*.deb --clobber
+          else
+            gh release create "$RELEASE_TAG" packages/*.zip packages/*.deb --target "$GITHUB_SHA" --notes "Build of $GITHUB_SHA"
+          fi
