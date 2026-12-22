@@ -41,5 +41,6 @@ if (MSVC)
     include(InstallRequiredSystemLibraries)
 endif ()
 
+set(CPACK_PACKAGE_CONTACT "N. Potapenko")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 include(CPack)
