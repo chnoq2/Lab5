@@ -3,8 +3,7 @@
 
 class Dust {
   public:
-    Dust(const Point& center, const Point& velocity)
-        : center{center}, velocity{velocity} {}
+    Dust(const Point& center, const Point& velocity): center{center}, velocity{velocity} {}
 
     void update(double time) {
         center = center + velocity * time;

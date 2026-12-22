@@ -18,6 +18,7 @@ double Color::blue() const {
     return b;
 }
 
+// считывает три компонента RGB и обновляет цвет после успешного чтения
 std::istream& operator>>(std::istream& stream, Color& color) {
     double red;
     double green;

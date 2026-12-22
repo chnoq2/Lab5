@@ -1,9 +1,7 @@
 #include "Ball.hpp"
 
-Ball::Ball(const Point& center, const Velocity& velocity, const Color& color,
-           double radius, bool collidable)
-    : center{center}, velocity{velocity}, color{color}, radius{radius},
-      collidable{collidable} {}
+Ball::Ball(const Point& center, const Velocity& velocity, const Color& color, double radius, bool collidable): 
+    center{center}, velocity{velocity}, color{color}, radius{radius}, collidable{collidable} {}
 
 void Ball::setVelocity(const Velocity& velocity) {
     this->velocity = velocity;

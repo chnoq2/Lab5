@@ -32,6 +32,7 @@ void Application::processEvents() {
     }
 }
 
+// после десяти секунд останавливает шары и продолжает обновлять частицы
 void Application::updateWorld(World& world) {
     const auto currentTime = std::chrono::system_clock::now();
     const double delta =

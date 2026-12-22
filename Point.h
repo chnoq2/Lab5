@@ -10,6 +10,7 @@ class Point {
     double y{};
 };
 
+// считывает координаты x и y из потока в объект Point
 inline std::istream& operator>>(std::istream& stream, Point& point) {
     return stream >> point.x >> point.y;
 }

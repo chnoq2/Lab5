@@ -12,6 +12,7 @@ static constexpr double timePerTick = 0.001;
  * Конструирует объект мира для симуляции
  * @param worldFilePath путь к файлу модели мира
  */
+// читает границы и создаёт шар из каждой полной записи файла модели
 World::World(const std::string& worldFilePath) : physics{timePerTick} {
 
     std::ifstream stream(worldFilePath);
@@ -37,6 +38,7 @@ World::World(const std::string& worldFilePath) : physics{timePerTick} {
 }
 
 /// @brief Отображает состояние мира
+// после шаров рисует частицы столкновений
 void World::show(Painter& painter) const {
     // Рисуем белый прямоугольник, отображающий границу
     // мира
@@ -52,6 +54,7 @@ void World::show(Painter& painter) const {
 }
 
 /// @brief Обновляет состояние мира
+// передаёт в физический движок вектор частиц вместе с шарами
 void World::update(double time) {
     /**
      * В реальном мире время течет непрерывно. Однако
@@ -76,6 +79,7 @@ void World::update(double time) {
     physics.update(balls, dust, ticks);
 }
 
+// обновляет частицы отдельно после остановки шаров
 void World::updateDust(double time) {
     Physics::updateDust(dust, time);
 }

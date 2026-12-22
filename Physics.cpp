@@ -12,9 +12,8 @@ void Physics::setWorldBox(const Point& topLeft, const Point& bottomRight) {
     this->bottomRight = bottomRight;
 }
 
-void Physics::update(std::vector<Ball>& balls, std::vector<Dust>& dust,
-                     const size_t ticks) const {
-
+// на каждом тике обновляет частицы вместе с шарами
+void Physics::update(std::vector<Ball>& balls, std::vector<Dust>& dust,  const size_t ticks) const {
     for (size_t i = 0; i < ticks; ++i) {
         updateDust(dust, timePerTick);
         move(balls);
@@ -23,19 +22,19 @@ void Physics::update(std::vector<Ball>& balls, std::vector<Dust>& dust,
     }
 }
 
+// перемещает частицы и удаляет те, у которых истекло время жизни
 void Physics::updateDust(std::vector<Dust>& dust, double time) {
     for (Dust& particle : dust) {
         particle.update(time);
     }
-    const auto expired =
-        std::remove_if(dust.begin(), dust.end(), [](const Dust& particle) {
+    const auto expired = std::remove_if(dust.begin(), dust.end(), [](const Dust& particle) {
             return particle.isExpired();
         });
     dust.erase(expired, dust.end());
 }
 
-void Physics::collideBalls(std::vector<Ball>& balls,
-                           std::vector<Dust>& dust) const {
+// проверяет столкновение пары, только если оба шара участвуют в столкновениях
+void Physics::collideBalls(std::vector<Ball>& balls, std::vector<Dust>& dust) const {
     for (auto a = balls.begin(); a != balls.end(); ++a) {
         if (!a->isCollidable()) {
             continue;
@@ -57,6 +56,7 @@ void Physics::collideBalls(std::vector<Ball>& balls,
     }
 }
 
+// пропускает шары с отключёнными столкновениями при проверке стенок
 void Physics::collideWithBox(std::vector<Ball>& balls) const {
     for (Ball& ball : balls) {
         if (!ball.isCollidable()) {
@@ -64,7 +64,7 @@ void Physics::collideWithBox(std::vector<Ball>& balls) const {
         }
         const Point p = ball.getCenter();
         const double r = ball.getRadius();
-        // определяет, находится ли v в диапазоне (lo, hi) (не включая границы)
+        
         auto isOutOfRange = [](double v, double lo, double hi) {
             return v < lo || v > hi;
         };
@@ -89,26 +89,18 @@ void Physics::move(std::vector<Ball>& balls) const {
     }
 }
 
-void Physics::processCollision(Ball& a, Ball& b,
-                               double distanceBetweenCenters2,
-                               std::vector<Dust>& dust) const {
-    // нормированный вектор столкновения
-    const Point normal =
-        (b.getCenter() - a.getCenter()) / std::sqrt(distanceBetweenCenters2);
+// при сближении шаров создаёт восемь частиц в точке контакта
+void Physics::processCollision(Ball& a, Ball& b, double distanceBetweenCenters2, std::vector<Dust>& dust) const {
+    const Point normal = (b.getCenter() - a.getCenter()) / std::sqrt(distanceBetweenCenters2);
 
-    // получаем скорость в векторном виде
     const Point aV = a.getVelocity().vector();
     const Point bV = b.getVelocity().vector();
 
-    // коэффициент p учитывает скорость обоих мячей
-    const double p =
-        2 * (dot(aV, normal) - dot(bV, normal)) / (a.getMass() + b.getMass());
+    const double p = 2 * (dot(aV, normal) - dot(bV, normal)) / (a.getMass() + b.getMass());
 
-    // задаем новые скорости мячей после столкновения
     a.setVelocity(Velocity(aV - normal * p * a.getMass()));
     b.setVelocity(Velocity(bV + normal * p * b.getMass()));
 
-    // частицы появляются, когда шары движутся навстречу друг другу
     if (p > 0.0) {
         const Point contact = a.getCenter() + normal * a.getRadius();
         constexpr int particleCount = 8;
